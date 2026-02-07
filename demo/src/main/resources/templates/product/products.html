@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{_layout :: layout(~{::section}, 'Products')}">
+
+<section>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Products</h4>
+    <a class="btn btn-primary btn-sm" th:href="@{/products/create}">Create New Product</a>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <table class="table table-bordered align-middle mb-0">
+        <thead class="table-light">
+        <tr>
+          <th style="width:60px">#</th>
+          <th>Name</th>
+          <th style="width:120px">Price</th>
+          <th style="width:180px">Image</th>
+          <th style="width:180px">Category Name</th>
+          <th style="width:160px">Action</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="p, st : ${listproduct}">
+          <td th:text="${st.count}">1</td>
+          <td th:text="${p.name}">Laptop</td>
+          <td th:text="${p.price}">30000</td>
+
+          <td>
+            <img th:if="${p.image != null}"
+                 th:src="${#strings.startsWith(p.image,'http') ? p.image : '/images/' + p.image}"
+                 alt="Product Image"
+                 style="width:150px;height:120px;object-fit:cover;border:1px solid #ddd;">
+          </td>
+
+          <td th:text="${p.category != null ? p.category.name : ''}">Laptop</td>
+
+          <td>
+            <div class="d-flex gap-2">
+              <a class="btn btn-sm btn-secondary" th:href="@{'/products/edit/' + ${p.id}}">Edit</a>
+              <form th:action="@{'/products/delete/' + ${p.id}}" method="post"
+                    onsubmit="return confirm('Delete this product?')">
+                <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(listproduct)}">
+          <td colspan="6" class="text-center text-muted">No products</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+</html>
