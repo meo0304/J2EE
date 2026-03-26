@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Quản lý cây</title>
+</head>
+<body style="font-family: Arial; margin: 20px;">
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+
+    <h1 style="margin: 0;">Quản lý cây 🌱</h1>
+
+    <div style="display: flex; gap: 10px;">
+
+        <a href="/admin"
+           style="background-color: #6f42c1; color: white; padding: 8px 12px; text-decoration: none; border-radius: 6px;">
+            📊 Dashboard
+        </a>
+
+        <a href="/"
+           style="background-color: #007bff; color: white; padding: 8px 12px; text-decoration: none; border-radius: 6px;">
+            ← Trang chủ
+        </a>
+
+        <a href="/admin/plants/create"
+           style="background-color: green; color: white; padding: 8px 12px; text-decoration: none; border-radius: 6px;">
+            ➕ Thêm cây
+        </a>
+
+    </div>
+
+</div>
+
+
+
+<hr>
+
+<div th:if="${successMessage}" style="color: green;">
+    <p th:text="${successMessage}"></p>
+</div>
+
+<table border="1" cellpadding="10">
+    <tr>
+        <th>ID</th>
+        <th>Tên</th>
+        <th>Giá</th>
+        <th>Hành động</th>
+    </tr>
+
+    <tr th:each="p : ${plants}">
+        <td th:text="${p.id}"></td>
+        <td th:text="${p.name}"></td>
+        <td th:text="${p.price}"></td>
+        <td>
+            <a th:href="@{/admin/plants/edit/{id}(id=${p.id})}">Sửa</a>
+
+            <form th:action="@{/admin/plants/delete}" method="post" style="display:inline;">
+                <input type="hidden" name="id" th:value="${p.id}">
+                <button type="submit">Xóa</button>
+            </form>
+        </td>
+    </tr>
+</table>
+
+</body>
+</html>

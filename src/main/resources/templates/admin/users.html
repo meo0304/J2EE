@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý user</title>
+</head>
+<body style="font-family: Arial; margin: 20px;">
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h1 style="margin: 0;">👤 Quản lý user</h1>
+
+    <div style="display: flex; gap: 10px;">
+        <a href="/admin"
+           style="background: #007bff; color: white; padding: 10px 16px; text-decoration: none; border-radius: 6px;">
+            ← Dashboard
+        </a>
+
+        <a href="/"
+           style="background: green; color: white; padding: 10px 16px; text-decoration: none; border-radius: 6px;">
+            🏠 Trang chủ
+        </a>
+    </div>
+</div>
+
+<div th:if="${successMessage}"
+     style="margin-bottom: 20px; padding: 12px; background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; border-radius: 6px;">
+    <span th:text="${successMessage}"></span>
+</div>
+
+<table border="1" cellpadding="10" cellspacing="0" style="border-collapse: collapse; width: 100%;">
+    <tr>
+        <th>ID</th>
+        <th>Họ tên</th>
+        <th>Username</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Enabled</th>
+        <th>Hành động</th>
+    </tr>
+
+    <tr th:each="u : ${users}">
+        <td th:text="${u.id}"></td>
+        <td th:text="${u.fullName}"></td>
+        <td th:text="${u.username}"></td>
+        <td th:text="${u.email}"></td>
+        <td th:text="${u.role}"></td>
+        <td th:text="${u.enabled} ? 'Đang hoạt động' : 'Đã khóa'"></td>
+        <td style="display: flex; gap: 6px; flex-wrap: wrap;">
+
+            <form th:action="@{/admin/users/toggle-status}" method="post">
+                <input type="hidden" name="id" th:value="${u.id}">
+                <button type="submit"
+                        style="background: orange; color: white; border: none; padding: 6px 10px; border-radius: 4px;">
+                    <span th:text="${u.enabled} ? 'Khóa' : 'Mở khóa'"></span>
+                </button>
+            </form>
+
+            <form th:action="@{/admin/users/toggle-role}" method="post">
+                <input type="hidden" name="id" th:value="${u.id}">
+                <button type="submit"
+                        style="background: purple; color: white; border: none; padding: 6px 10px; border-radius: 4px;">
+                    Đổi role
+                </button>
+            </form>
+
+            <form th:action="@{/admin/users/delete}" method="post"
+                  onsubmit="return confirm('Bạn có chắc muốn xóa user này không?');">
+                <input type="hidden" name="id" th:value="${u.id}">
+                <button type="submit"
+                        style="background: red; color: white; border: none; padding: 6px 10px; border-radius: 4px;">
+                    Xóa
+                </button>
+            </form>
+        </td>
+    </tr>
+</table>
+
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Form cây</title>
+</head>
+<body style="font-family: Arial; margin: 20px;">
+
+<h2 th:text="${plant.id == null} ? 'Thêm cây' : 'Sửa cây'"></h2>
+
+<form th:action="@{/admin/plants/save}" method="post" th:object="${plant}">
+
+    <input type="hidden" th:field="*{id}">
+
+    <p>Tên:</p>
+    <input type="text" th:field="*{name}" required>
+
+    <p>Danh mục:</p>
+    <input type="text" th:field="*{category}">
+
+    <p>Giá:</p>
+    <input type="number" th:field="*{price}" required>
+
+    <p>Mô tả:</p>
+    <textarea th:field="*{description}"></textarea>
+
+    <p>Ảnh URL:</p>
+    <input type="text" th:field="*{imageUrl}">
+
+    <p>Số lượng:</p>
+    <input type="number" th:field="*{stock}">
+
+    <br><br>
+
+    <button type="submit">💾 Lưu</button>
+
+</form>
+
+<br>
+<a href="/admin/plants">← Quay lại</a>
+
+</body>
+</html>

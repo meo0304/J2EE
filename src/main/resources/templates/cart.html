@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Giỏ hàng</title>
+</head>
+<body style="font-family: Arial, sans-serif; margin: 20px;">
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1>Giỏ hàng 🛒</h1>
+        <a th:href="@{/}"
+           style="text-decoration: none; background-color: #007bff; color: white; padding: 10px 16px; border-radius: 6px;">
+            ← Quay về trang chủ
+        </a>
+    </div>
+
+    <div th:if="${successMessage}"
+         style="margin-bottom: 20px; padding: 12px; background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; border-radius: 6px;">
+        <span th:text="${successMessage}"></span>
+    </div>
+
+    <div th:if="${errorMessage}"
+         style="margin-bottom: 20px; padding: 12px; background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; border-radius: 6px;">
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <div th:if="${#lists.isEmpty(cartItems)}">
+        <p>Giỏ hàng của bạn đang trống.</p>
+    </div>
+
+    <table th:if="${!#lists.isEmpty(cartItems)}" border="1" cellpadding="10" cellspacing="0" style="border-collapse: collapse; width: 100%;">
+        <thead>
+            <tr>
+                <th>Ảnh</th>
+                <th>Tên cây</th>
+                <th>Giá</th>
+                <th>Số lượng</th>
+                <th>Tạm tính</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="item : ${cartItems}">
+                <td>
+                    <img th:src="${item.plant.imageUrl}" alt="Ảnh cây" width="100" height="100" style="object-fit: cover;">
+                </td>
+                <td th:text="${item.plant.name}"></td>
+                <td>
+                    <span th:text="${item.plant.price}"></span> VND
+                </td>
+                <td>
+                    <form th:action="@{/cart/decrease}" method="post" style="display: inline;">
+                        <input type="hidden" name="cartItemId" th:value="${item.id}">
+                        <button type="submit">-</button>
+                    </form>
+
+                    <span th:text="${item.quantity}" style="margin: 0 10px;"></span>
+
+                    <form th:action="@{/cart/increase}" method="post" style="display: inline;">
+                        <input type="hidden" name="cartItemId" th:value="${item.id}">
+                        <button type="submit">+</button>
+                    </form>
+                </td>
+                <td>
+                    <span th:text="${item.plant.price * item.quantity}"></span> VND
+                </td>
+                <td>
+                    <form th:action="@{/cart/remove}" method="post">
+                        <input type="hidden" name="cartItemId" th:value="${item.id}">
+                        <button type="submit" style="background-color: red; color: white; border: none; padding: 6px 10px; border-radius: 4px;">
+                            Xóa
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3 th:if="${!#lists.isEmpty(cartItems)}" style="margin-top: 20px;">
+        Tổng tiền: <span th:text="${total}"></span> VND
+    </h3>
+
+    <form th:if="${!#lists.isEmpty(cartItems)}" th:action="@{/order/checkout}" method="post">
+        <button type="submit"
+                style="background-color: green; color: white; padding: 10px 20px; border: none; border-radius: 6px; margin-top: 10px;">
+            ✅ Đặt hàng
+        </button>
+    </form>
+
+</body>
+</html>

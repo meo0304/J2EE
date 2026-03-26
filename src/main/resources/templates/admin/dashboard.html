@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body style="font-family: Arial; margin: 20px;">
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h1 style="margin: 0;">📊 Admin Dashboard</h1>
+
+    <div style="display: flex; gap: 10px;">
+        <a href="/"
+           style="background: #007bff; color: white; padding: 10px 16px; text-decoration: none; border-radius: 6px;">
+            ← Trang chủ
+        </a>
+
+        <a href="/admin/plants"
+           style="background: green; color: white; padding: 10px 16px; text-decoration: none; border-radius: 6px;">
+            🌱 Quản lý cây
+        </a>
+
+        <a href="/admin/users"
+           style="background: purple; color: white; padding: 10px 16px; text-decoration: none; border-radius: 6px;">
+            👤 Quản lý user
+        </a>
+
+        <a href="/admin/orders"
+           style="background: orange; color: white; padding: 10px 16px; text-decoration: none; border-radius: 6px;">
+            📦 Quản lý đơn
+        </a>    
+    </div>
+</div>
+
+<div style="display: flex; gap: 20px; margin-bottom: 30px; flex-wrap: wrap;">
+
+    <div style="padding: 20px; background: #007bff; color: white; border-radius: 8px; min-width: 180px;">
+        <h3>Đơn hàng</h3>
+        <p th:text="${totalOrders}"></p>
+        
+    </div>
+
+    <div style="padding: 20px; background: #28a745; color: white; border-radius: 8px; min-width: 180px;">
+        <h3>Doanh thu</h3>
+        <p th:text="${revenue} + ' VND'"></p>
+    </div>
+
+    <div style="padding: 20px; background: #ffc107; color: black; border-radius: 8px; min-width: 180px;">
+        <h3>Người dùng</h3>
+        <p th:text="${totalUsers}"></p>
+    </div>
+
+    <div style="padding: 20px; background: #6f42c1; color: white; border-radius: 8px; min-width: 180px;">
+        <h3>Sản phẩm</h3>
+        <p th:text="${totalPlants}"></p>
+    </div>
+    
+
+</div>
+
+<h2>📈 Biểu đồ doanh thu theo ngày</h2>
+<div style="width: 900px; max-width: 100%; margin-bottom: 30px;">
+    <canvas id="revenueChart"></canvas>
+</div>
+
+<hr>
+
+<h2>📦 Đơn hàng</h2>
+
+<table border="1" cellpadding="10" cellspacing="0" style="border-collapse: collapse; width: 100%;">
+    <tr>
+        <th>ID</th>
+        <th>User</th>
+        <th>Tổng tiền</th>
+        <th>Trạng thái</th>
+        <th>Ngày</th>
+    </tr>
+
+    <tr th:each="o : ${orders}">
+        <td th:text="${o.id}"></td>
+        <td th:text="${o.user.username}"></td>
+        <td th:text="${o.totalAmount}"></td>
+        <td th:text="${o.status}"></td>
+        <td th:text="${o.createdAt}"></td>
+    </tr>
+</table>
+
+<script th:inline="javascript">
+    const labels = /*[[${chartLabels}]]*/ [];
+    const values = /*[[${chartValues}]]*/ [];
+
+
+    const ctx = document.getElementById('revenueChart');
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Doanh thu',
+                data: values,
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

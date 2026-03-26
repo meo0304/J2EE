@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Web bán cây cảnh</title>
+</head>
+<body style="font-family: Arial, sans-serif; margin: 20px;">
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <h1 style="margin: 0;">Danh sách cây cảnh 🌱</h1>
+
+    <div style="display: flex; gap: 10px; align-items: center;">
+
+        <a sec:authorize="hasRole('ADMIN')"
+           th:href="@{/admin}"
+           style="background-color: purple; color: white; padding: 10px 16px; border-radius: 6px;">
+            📊 Dashboard
+        </a>
+
+        <a th:href="@{/cart}"
+           style="text-decoration: none; background-color: #28a745; color: white; padding: 10px 16px; border-radius: 6px;">
+            🛒 Giỏ hàng
+        </a>
+
+        <form th:action="@{/logout}" method="post" style="margin: 0;">
+            <button type="submit"
+                    style="background-color: #dc3545; color: white; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer;">
+                Đăng xuất
+            </button>
+        </form>
+    </div>
+</div>
+
+<div th:if="${successMessage}"
+     style="margin-bottom: 20px; padding: 12px; background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; border-radius: 6px;">
+    <span th:text="${successMessage}"></span>
+</div>
+
+<div th:if="${errorMessage}"
+     style="margin-bottom: 20px; padding: 12px; background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; border-radius: 6px;">
+    <span th:text="${errorMessage}"></span>
+</div>
+
+<div th:if="${#lists.isEmpty(plants)}">
+    <p>Hiện chưa có cây nào trong cửa hàng.</p>
+</div>
+
+<div style="display: flex; gap: 20px; flex-wrap: wrap;">
+
+    <div th:each="plant : ${plants}"
+         style="border: 1px solid #ccc; border-radius: 8px; padding: 12px; width: 220px; box-shadow: 0 2px 6px rgba(0,0,0,0.08);">
+
+        <img th:src="${plant.imageUrl}"
+             alt="Ảnh cây"
+             style="width: 100%; height: 160px; object-fit: cover; border-radius: 6px;">
+
+        <h3 th:text="${plant.name}" style="margin-top: 12px; margin-bottom: 10px;"></h3>
+
+        <p style="margin: 6px 0;">
+            <strong>Giá:</strong>
+            <span th:text="${plant.price}"></span> VND
+        </p>
+
+        <p style="margin: 6px 0 12px 0;" th:text="${plant.description}"></p>
+
+        <form th:action="@{/cart/add}" method="post">
+            <input type="hidden" name="plantId" th:value="${plant.id}">
+            <button type="submit"
+                    style="width: 100%; background-color: #007bff; color: white; border: none; padding: 10px; border-radius: 6px; cursor: pointer;">
+                🛒 Thêm vào giỏ
+            </button>
+        </form>
+    </div>
+
+</div>
+
+</body>
+</html>

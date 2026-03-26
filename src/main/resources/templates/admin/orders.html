@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý đơn hàng</title>
+</head>
+<body style="font-family: Arial; margin: 20px;">
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h1 style="margin: 0;">📦 Quản lý đơn hàng</h1>
+
+    <div style="display: flex; gap: 10px;">
+        <a href="/admin"
+           style="background: #007bff; color: white; padding: 10px 16px; text-decoration: none; border-radius: 6px;">
+            ← Dashboard
+        </a>
+
+        <a href="/"
+           style="background: green; color: white; padding: 10px 16px; text-decoration: none; border-radius: 6px;">
+            🏠 Trang chủ
+        </a>
+    </div>
+</div>
+
+<div th:if="${successMessage}"
+     style="margin-bottom: 20px; padding: 12px; background-color: #d4edda; color: #155724; border-radius: 6px;">
+    <span th:text="${successMessage}"></span>
+</div>
+
+<table border="1" cellpadding="10" style="border-collapse: collapse; width: 100%;">
+    <tr>
+        <th>ID</th>
+        <th>User</th>
+        <th>Tổng tiền</th>
+        <th>Trạng thái</th>
+        <th>Ngày</th>
+        <th>Hành động</th>
+    </tr>
+
+    <tr th:each="o : ${orders}">
+        <td th:text="${o.id}"></td>
+        <td th:text="${o.user.username}"></td>
+        <td th:text="${o.totalAmount}"></td>
+
+        <td>
+            <span th:text="${o.status}"
+                  th:style="${o.status == 'DONE'} ? 'color: green' :
+                            (${o.status == 'CANCELLED'} ? 'color: red' : 'color: orange')">
+            </span>
+        </td>
+
+        <td th:text="${o.createdAt}"></td>
+
+        <td>
+            <form th:action="@{/admin/orders/update-status}" method="post">
+                <input type="hidden" name="id" th:value="${o.id}">
+
+                <select name="status">
+                    <option value="PENDING" th:selected="${o.status=='PENDING'}">PENDING</option>
+                    <option value="PROCESSING" th:selected="${o.status=='PROCESSING'}">PROCESSING</option>
+                    <option value="DONE" th:selected="${o.status=='DONE'}">DONE</option>
+                    <option value="CANCELLED" th:selected="${o.status=='CANCELLED'}">CANCELLED</option>
+                </select>
+
+                <button type="submit">Cập nhật</button>
+            </form>
+        </td>
+    </tr>
+
+</table>
+
+</body>
+</html>
