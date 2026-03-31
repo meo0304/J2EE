@@ -8,6 +8,7 @@ import lombok.Setter;
 public class ForgotPasswordForm {
     private String username;
     private String email;
+    private String otp;
     private String newPassword;
     private String confirmPassword;
 }

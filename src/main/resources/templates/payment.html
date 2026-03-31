@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh toán QR ngân hàng | GreenSpace</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg:
+                radial-gradient(circle at top left, rgba(34, 197, 94, 0.08), transparent 26%),
+                radial-gradient(circle at top right, rgba(59, 130, 246, 0.08), transparent 22%),
+                #f5f7f8;
+            --surface: rgba(255, 255, 255, 0.84);
+            --surface-strong: #ffffff;
+            --surface-soft: #f8fafc;
+            --text: #111827;
+            --muted: #6b7280;
+            --line: rgba(17, 24, 39, 0.08);
+            --line-strong: rgba(17, 24, 39, 0.12);
+            --primary: #0f172a;
+            --green: #1f7a4d;
+            --green-hover: #16603d;
+            --green-soft: rgba(31, 122, 77, 0.08);
+            --blue: #2563eb;
+            --blue-hover: #1d4ed8;
+            --warning-bg: rgba(245, 158, 11, 0.12);
+            --warning-text: #92400e;
+            --danger-bg: rgba(239, 68, 68, 0.12);
+            --danger-text: #991b1b;
+            --success-bg: rgba(34, 197, 94, 0.12);
+            --success-text: #166534;
+            --shadow: 0 24px 60px rgba(15, 23, 42, 0.10);
+            --shadow-soft: 0 16px 40px rgba(15, 23, 42, 0.08);
+            --radius-xl: 30px;
+            --radius-lg: 24px;
+            --radius-md: 18px;
+            --radius-sm: 14px;
+            --container: 1320px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button,
+        input,
+        textarea {
+            font-family: inherit;
+        }
+
+        .container {
+            width: min(var(--container), calc(100% - 32px));
+            margin: 0 auto;
+        }
+
+        .topbar-wrap {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(18px);
+            background: rgba(245, 247, 248, 0.72);
+            border-bottom: 1px solid rgba(17, 24, 39, 0.06);
+        }
+
+        .topbar {
+            min-height: 78px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-logo {
+            width: 46px;
+            height: 46px;
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #0f172a, #1f7a4d);
+            color: white;
+            font-size: 22px;
+            box-shadow: 0 14px 30px rgba(31, 122, 77, 0.22);
+        }
+
+        .brand-text h1 {
+            margin: 0;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .brand-text p {
+            margin: 3px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .btn {
+            border: none;
+            outline: none;
+            cursor: pointer;
+            border-radius: 999px;
+            padding: 12px 18px;
+            font-size: 14px;
+            font-weight: 700;
+            transition: all 0.24s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-blue {
+            background: var(--blue);
+            color: white;
+            box-shadow: 0 14px 30px rgba(37, 99, 235, 0.18);
+        }
+
+        .btn-blue:hover {
+            background: var(--blue-hover);
+            transform: translateY(-1px);
+        }
+
+        .page-shell {
+            padding: 28px 0 42px;
+        }
+
+        .hero-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 34px;
+            padding: 34px;
+            background:
+                linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(22, 101, 52, 0.92)),
+                url('https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&fit=crop&w=1400&q=80') center/cover;
+            box-shadow: var(--shadow);
+            color: white;
+        }
+
+        .hero-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 18% 20%, rgba(255,255,255,0.14), transparent 20%),
+                radial-gradient(circle at 82% 78%, rgba(255,255,255,0.10), transparent 24%);
+            pointer-events: none;
+        }
+
+        .hero-grid {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 24px;
+            align-items: end;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.14);
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-title {
+            margin: 0 0 14px;
+            font-size: clamp(34px, 5vw, 58px);
+            line-height: 1.03;
+            letter-spacing: -0.05em;
+            font-weight: 800;
+        }
+
+        .hero-desc {
+            margin: 0;
+            max-width: 680px;
+            color: rgba(255,255,255,0.84);
+            font-size: 15px;
+            line-height: 1.85;
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .hero-stat {
+            background: rgba(255,255,255,0.10);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 20px;
+            padding: 18px 16px;
+            backdrop-filter: blur(12px);
+            text-align: center;
+        }
+
+        .hero-stat strong {
+            display: block;
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .hero-stat span {
+            display: block;
+            color: rgba(255,255,255,0.76);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .layout {
+            margin-top: 22px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(360px, 0.95fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .left-column,
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+            backdrop-filter: blur(18px);
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        .section-badge {
+            display: inline-block;
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: var(--green);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 800;
+        }
+
+        .section-title {
+            margin: 0 0 18px;
+            font-size: 26px;
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+            font-weight: 800;
+        }
+
+        .section-subtitle {
+            margin: -6px 0 20px;
+            color: var(--muted);
+            line-height: 1.75;
+            font-size: 14px;
+        }
+
+        .qr-wrap {
+            text-align: center;
+            padding: 18px;
+            border-radius: 24px;
+            background: linear-gradient(180deg, rgba(248,250,252,0.96), rgba(255,255,255,0.92));
+            border: 1px solid var(--line);
+        }
+
+        .qr-wrap img {
+            width: 100%;
+            max-width: 360px;
+            border-radius: 20px;
+            box-shadow: 0 16px 30px rgba(15, 23, 42, 0.08);
+            background: white;
+            padding: 10px;
+        }
+
+        .note {
+            margin-top: 18px;
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: var(--warning-bg);
+            color: var(--warning-text);
+            font-size: 14px;
+            line-height: 1.7;
+            border: 1px solid rgba(245, 158, 11, 0.18);
+            text-align: left;
+        }
+
+        .info-panel {
+            padding: 18px;
+            border-radius: 22px;
+            background: linear-gradient(180deg, rgba(248,250,252,0.95), rgba(255,255,255,0.9));
+            border: 1px solid var(--line);
+        }
+
+        .row {
+            margin-bottom: 16px;
+        }
+
+        .row:last-child {
+            margin-bottom: 0;
+        }
+
+        .label {
+            display: block;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .value {
+            font-size: 20px;
+            font-weight: 800;
+            line-height: 1.5;
+            letter-spacing: -0.02em;
+            word-break: break-word;
+        }
+
+        .value-small {
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1.7;
+            word-break: break-word;
+            color: var(--text);
+        }
+
+        .copy-line {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .copy-btn {
+            border: none;
+            background: var(--primary);
+            color: white;
+            padding: 9px 13px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 800;
+            transition: all 0.22s ease;
+        }
+
+        .copy-btn:hover {
+            transform: translateY(-1px);
+            background: #1f2937;
+        }
+
+        .code {
+            background: linear-gradient(135deg, #0f172a, #1f2937);
+            color: white;
+            padding: 11px 14px;
+            border-radius: 14px;
+            display: inline-block;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 17px;
+            font-weight: 700;
+            word-break: break-word;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.10);
+        }
+
+        .timer-box {
+            padding: 18px;
+            border-radius: 22px;
+            background: rgba(37, 99, 235, 0.08);
+            border: 1px solid rgba(37, 99, 235, 0.12);
+        }
+
+        .timer-label {
+            display: block;
+            font-size: 13px;
+            color: #1d4ed8;
+            margin-bottom: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .timer-value {
+            font-size: 38px;
+            font-weight: 800;
+            color: #1e40af;
+            letter-spacing: 1px;
+            line-height: 1.1;
+        }
+
+        .timer-warning {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #92400e;
+            display: none;
+            font-weight: 600;
+        }
+
+        .expired-box,
+        .paid-box {
+            margin-top: 14px;
+            padding: 14px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.6;
+        }
+
+        .expired-box {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            display: none;
+            border: 1px solid rgba(239, 68, 68, 0.16);
+        }
+
+        .paid-box {
+            background: var(--success-bg);
+            color: var(--success-text);
+            border: 1px solid rgba(34, 197, 94, 0.16);
+        }
+
+        .summary-panel {
+            padding: 18px;
+            border-radius: 22px;
+            background: linear-gradient(180deg, rgba(248,250,252,0.95), rgba(255,255,255,0.9));
+            border: 1px solid var(--line);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+            font-size: 15px;
+            color: #374151;
+        }
+
+        .summary-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .summary-row strong {
+            color: var(--text);
+        }
+
+        .summary-row.total {
+            font-size: 24px;
+            font-weight: 800;
+            color: #166534;
+            border-top: 1px solid var(--line-strong);
+            padding-top: 16px;
+            margin-top: 16px;
+            letter-spacing: -0.03em;
+        }
+
+        .action-form {
+            margin-top: 18px;
+        }
+
+        .btn-green {
+            background: linear-gradient(135deg, #1f7a4d, #16603d);
+            color: white;
+            width: 100%;
+            padding: 15px 18px;
+            font-size: 16px;
+            box-shadow: 0 18px 32px rgba(31, 122, 77, 0.22);
+        }
+
+        .btn-green:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 24px 40px rgba(31, 122, 77, 0.28);
+        }
+
+        .btn-disabled {
+            background: #d1d5db !important;
+            color: #6b7280 !important;
+            cursor: not-allowed !important;
+            box-shadow: none !important;
+            transform: none !important;
+        }
+
+        .copied-toast {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            background: #111827;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(10px);
+            transition: all 0.25s ease;
+            z-index: 9999;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+        }
+
+        .copied-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 1120px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                width: min(100% - 20px, var(--container));
+            }
+
+            .topbar {
+                padding: 14px 0;
+            }
+
+            .hero-card {
+                padding: 24px 20px;
+                border-radius: 24px;
+            }
+
+            .hero-title {
+                font-size: 34px;
+            }
+
+            .hero-desc {
+                font-size: 14px;
+            }
+
+            .hero-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .card-body {
+                padding: 18px;
+            }
+
+            .section-title {
+                font-size: 24px;
+            }
+
+            .timer-value {
+                font-size: 30px;
+            }
+
+            .btn-blue {
+                width: 100%;
+            }
+
+            .copied-toast {
+                left: 12px;
+                right: 12px;
+                bottom: 12px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar-wrap">
+    <div class="container topbar">
+        <div class="brand">
+            <div class="brand-logo">🏦</div>
+            <div class="brand-text">
+                <h1>GreenSpace Payment</h1>
+                <p>Thanh toán QR rõ ràng, nhanh và đồng bộ hơn</p>
+            </div>
+        </div>
+
+        <a th:href="@{/}" class="btn btn-blue">← Quay về trang chủ</a>
+    </div>
+</div>
+
+<div class="page-shell">
+    <div class="container">
+        <section class="hero-card">
+            <div class="hero-grid">
+                <div>
+                    <div class="hero-tag">THANH TOÁN QR NGÂN HÀNG</div>
+                    <h2 class="hero-title">Hoàn tất thanh toán đơn hàng của bạn</h2>
+                    <p class="hero-desc">
+                        Quét mã QR để chuyển khoản đúng số tiền và đúng nội dung. Sau khi hoàn tất,
+                        bạn chỉ cần nhấn xác nhận để hệ thống ghi nhận yêu cầu kiểm tra thanh toán.
+                    </p>
+                </div>
+
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <strong>QR</strong>
+                        <span>Quét và thanh toán</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>5m</strong>
+                        <span>Giữ đơn tạm thời</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>Safe</strong>
+                        <span>Nội dung CK rõ ràng</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="layout">
+            <!-- CỘT TRÁI -->
+            <div class="left-column">
+                <div class="card">
+                    <div class="card-body">
+                        <span class="section-badge">Quét mã thanh toán</span>
+                        <h2 class="section-title">Mã QR thanh toán</h2>
+                        <p class="section-subtitle">
+                            Dùng ứng dụng ngân hàng để quét mã và chuyển khoản nhanh hơn.
+                        </p>
+
+                        <div class="qr-wrap">
+                            <img th:src="${qrUrl}" alt="QR thanh toán">
+
+                            <div class="note">
+                                Quét mã bằng app ngân hàng để chuyển khoản đúng số tiền và đúng nội dung, tránh bị chậm xác nhận đơn hàng.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <span class="section-badge">Thông tin nhận hàng</span>
+                        <h2 class="section-title">Thông tin giao hàng</h2>
+
+                        <div class="info-panel">
+                            <div class="row">
+                                <span class="label">Người nhận</span>
+                                <div class="value-small" th:text="${order.receiverName} ?: '-'"></div>
+                            </div>
+
+                            <div class="row">
+                                <span class="label">Số điện thoại</span>
+                                <div class="value-small" th:text="${order.phone} ?: '-'"></div>
+                            </div>
+
+                            <div class="row">
+                                <span class="label">Địa chỉ giao hàng</span>
+                                <div class="value-small" th:text="${order.address} ?: '-'"></div>
+                            </div>
+
+                            <div class="row">
+                                <span class="label">Ghi chú</span>
+                                <div class="value-small" th:text="${order.note} ?: 'Không có ghi chú'"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CỘT PHẢI -->
+            <div class="right-column">
+                <div class="card">
+                    <div class="card-body">
+                        <span class="section-badge">Chuyển khoản</span>
+                        <h2 class="section-title">Thông tin chuyển khoản</h2>
+                        <p class="section-subtitle">
+                            Kiểm tra kỹ ngân hàng, số tài khoản và nội dung chuyển khoản trước khi xác nhận.
+                        </p>
+
+                        <div class="timer-box" th:if="${order.paymentStatus != 'PAID' and order.status != 'CANCELLED'}">
+                            <span class="timer-label">Thời gian giữ đơn</span>
+                            <div id="countdown" class="timer-value">05:00</div>
+                            <div id="timerWarning" class="timer-warning">
+                                Sắp hết thời gian thanh toán.
+                            </div>
+                        </div>
+
+                        <div class="paid-box" th:if="${order.paymentStatus == 'PAID'}">
+                            Đơn hàng này đã được xác nhận thanh toán.
+                        </div>
+
+                        <div class="expired-box"
+                             id="expiredBox"
+                             th:style="${order.status == 'CANCELLED'} ? 'display:block;' : 'display:none;'">
+                            Đơn hàng đã hết hạn hoặc đã bị hủy. Vui lòng đặt lại đơn mới.
+                        </div>
+
+                        <div class="info-panel" style="margin-top: 18px;">
+                            <div class="row">
+                                <span class="label">Ngân hàng</span>
+                                <span class="value-small" th:text="${bankName}"></span>
+                            </div>
+
+                            <div class="row">
+                                <span class="label">Số tài khoản</span>
+                                <div class="copy-line">
+                                    <span class="value-small" id="bankAccountNoText" th:text="${bankAccountNo}"></span>
+                                    <button type="button" class="copy-btn" onclick="copyText('bankAccountNoText', 'Đã copy số tài khoản')">
+                                        Copy STK
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <span class="label">Chủ tài khoản</span>
+                                <span class="value-small" th:text="${bankAccountName}"></span>
+                            </div>
+
+                            <div class="row">
+                                <span class="label">Nội dung chuyển khoản</span>
+                                <div class="copy-line">
+                                    <div class="code" id="transferContentText" th:text="${transferContent}"></div>
+                                    <button type="button" class="copy-btn" onclick="copyText('transferContentText', 'Đã copy nội dung chuyển khoản')">
+                                        Copy nội dung
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form th:action="@{/order/payment/mark-paid}" method="post" id="markPaidForm" class="action-form">
+                            <input type="hidden" name="orderId" th:value="${order.id}">
+                            <button type="submit"
+                                    id="markPaidBtn"
+                                    class="btn btn-green"
+                                    th:disabled="${order.paymentStatus == 'PAID' or order.status == 'CANCELLED'}"
+                                    th:classappend="${order.paymentStatus == 'PAID' or order.status == 'CANCELLED'} ? ' btn-disabled' : ''">
+                                Tôi đã chuyển khoản
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <span class="section-badge">Đơn hàng</span>
+                        <h2 class="section-title">Thông tin đơn hàng</h2>
+
+                        <div class="summary-panel">
+                            <div class="summary-row">
+                                <span>Mã đơn hàng</span>
+                                <strong th:text="'#' + ${order.id}"></strong>
+                            </div>
+
+                            <div class="summary-row total">
+                                <span>Số tiền cần thanh toán</span>
+                                <span>
+                                    <span th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')}"></span> VND
+                                </span>
+                            </div>
+
+                            <div class="summary-row" style="margin-top: 16px;">
+                                <span>Trạng thái thanh toán</span>
+                                <strong th:text="${order.paymentStatus}"></strong>
+                            </div>
+
+                            <div class="summary-row">
+                                <span>Phương thức thanh toán</span>
+                                <strong th:text="${order.paymentMethod}"></strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="copiedToast" class="copied-toast">Đã copy</div>
+
+<script th:inline="javascript">
+    const orderStatus = /*[[${order.status}]]*/ 'PENDING_PAYMENT';
+    const paymentStatus = /*[[${order.paymentStatus}]]*/ 'WAITING_TRANSFER';
+
+    const countdownEl = document.getElementById('countdown');
+    const timerWarningEl = document.getElementById('timerWarning');
+    const expiredBoxEl = document.getElementById('expiredBox');
+    const markPaidBtn = document.getElementById('markPaidBtn');
+    const copiedToast = document.getElementById('copiedToast');
+
+    function showToast(message) {
+        copiedToast.textContent = message;
+        copiedToast.classList.add('show');
+
+        setTimeout(() => {
+            copiedToast.classList.remove('show');
+        }, 1800);
+    }
+
+    function copyText(elementId, message) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+
+        const text = el.innerText.trim();
+        navigator.clipboard.writeText(text)
+            .then(() => showToast(message))
+            .catch(() => alert('Không thể copy. Vui lòng copy thủ công.'));
+    }
+
+    const shouldRunCountdown = paymentStatus !== 'PAID' && orderStatus !== 'CANCELLED';
+
+    if (shouldRunCountdown && countdownEl) {
+        let totalSeconds = 5 * 60;
+
+        const tick = () => {
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+
+            countdownEl.textContent =
+                String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+
+            if (totalSeconds <= 60 && timerWarningEl) {
+                timerWarningEl.style.display = 'block';
+            }
+
+            if (totalSeconds <= 0) {
+                countdownEl.textContent = '00:00';
+
+                if (expiredBoxEl) {
+                    expiredBoxEl.style.display = 'block';
+                }
+
+                if (markPaidBtn) {
+                    markPaidBtn.disabled = true;
+                    markPaidBtn.classList.add('btn-disabled');
+                }
+
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1500);
+
+                clearInterval(intervalId);
+                return;
+            }
+
+            totalSeconds--;
+        };
+
+        tick();
+        const intervalId = setInterval(tick, 1000);
+    }
+</script>
+</body>
+</html>

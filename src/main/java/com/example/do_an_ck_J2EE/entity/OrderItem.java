@@ -26,5 +26,9 @@ public class OrderItem {
 
     private Integer quantity;
 
+    // đơn giá tại thời điểm đặt hàng
     private Double price;
+
+    // thành tiền của dòng
+    private Double subtotal;
 }

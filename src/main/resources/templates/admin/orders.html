@@ -1,73 +1,1109 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Quản lý đơn hàng</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý đơn hàng | GreenSpace Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg:
+                radial-gradient(circle at top left, rgba(34, 197, 94, 0.08), transparent 26%),
+                radial-gradient(circle at top right, rgba(59, 130, 246, 0.08), transparent 20%),
+                #f5f7f8;
+            --surface: rgba(255, 255, 255, 0.84);
+            --surface-strong: #ffffff;
+            --surface-soft: #f8fafc;
+            --text: #111827;
+            --muted: #6b7280;
+            --line: rgba(17, 24, 39, 0.08);
+            --line-strong: rgba(17, 24, 39, 0.12);
+            --primary: #0f172a;
+            --green: #16a34a;
+            --green-hover: #15803d;
+            --blue: #2563eb;
+            --blue-hover: #1d4ed8;
+            --purple: #7c3aed;
+            --purple-hover: #6d28d9;
+            --orange: #f59e0b;
+            --orange-hover: #d97706;
+            --red: #dc2626;
+            --red-hover: #b91c1c;
+            --shadow: 0 24px 60px rgba(15, 23, 42, 0.10);
+            --shadow-soft: 0 16px 40px rgba(15, 23, 42, 0.08);
+            --radius-xl: 30px;
+            --radius-lg: 24px;
+            --radius-md: 18px;
+            --radius-sm: 14px;
+            --container: 1520px;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button,
+        input,
+        select {
+            font-family: inherit;
+        }
+
+        .container {
+            width: min(var(--container), calc(100% - 32px));
+            margin: 0 auto;
+        }
+
+        .topbar-wrap {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(18px);
+            background: rgba(245, 247, 248, 0.72);
+            border-bottom: 1px solid rgba(17, 24, 39, 0.06);
+        }
+
+        .topbar {
+            min-height: 78px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-logo {
+            width: 46px;
+            height: 46px;
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #0f172a, #1f7a4d);
+            color: white;
+            font-size: 22px;
+            box-shadow: 0 14px 30px rgba(31, 122, 77, 0.22);
+        }
+
+        .brand-text h1 {
+            margin: 0;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .brand-text p {
+            margin: 3px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            outline: none;
+            cursor: pointer;
+            border-radius: 999px;
+            padding: 12px 18px;
+            font-size: 14px;
+            font-weight: 700;
+            transition: all 0.24s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-blue {
+            background: var(--blue);
+            box-shadow: 0 14px 30px rgba(37, 99, 235, 0.18);
+        }
+
+        .btn-blue:hover {
+            background: var(--blue-hover);
+        }
+
+        .btn-green {
+            background: var(--green);
+            box-shadow: 0 14px 30px rgba(22, 163, 74, 0.18);
+        }
+
+        .btn-green:hover {
+            background: var(--green-hover);
+        }
+
+        .page-shell {
+            padding: 28px 0 42px;
+        }
+
+        .hero-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 34px;
+            padding: 34px;
+            background:
+                linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(22, 101, 52, 0.92)),
+                url('https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&q=80') center/cover;
+            box-shadow: var(--shadow);
+            color: white;
+        }
+
+        .hero-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 18% 20%, rgba(255,255,255,0.14), transparent 20%),
+                radial-gradient(circle at 82% 78%, rgba(255,255,255,0.10), transparent 24%);
+            pointer-events: none;
+        }
+
+        .hero-grid {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 1.08fr 0.92fr;
+            gap: 24px;
+            align-items: end;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.14);
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-title {
+            margin: 0 0 14px;
+            font-size: clamp(34px, 5vw, 56px);
+            line-height: 1.03;
+            letter-spacing: -0.05em;
+            font-weight: 800;
+        }
+
+        .hero-desc {
+            margin: 0;
+            max-width: 680px;
+            color: rgba(255,255,255,0.84);
+            font-size: 15px;
+            line-height: 1.85;
+        }
+
+        .hero-mini {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .hero-box {
+            background: rgba(255,255,255,0.10);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 20px;
+            padding: 18px 16px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+        }
+
+        .hero-box strong {
+            display: block;
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .hero-box span {
+            display: block;
+            color: rgba(255,255,255,0.76);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .card {
+            margin-top: 24px;
+            background: var(--surface);
+            border: 1px solid rgba(255,255,255,0.75);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+            backdrop-filter: blur(18px);
+            overflow: hidden;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--line);
+            background: rgba(250, 250, 250, 0.72);
+            flex-wrap: wrap;
+        }
+
+        .toolbar-text {
+            font-size: 14px;
+            color: #4b5563;
+            font-weight: 600;
+        }
+
+        .filter-bar {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 14px;
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--line);
+            background: rgba(255,255,255,0.75);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .filter-group label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #374151;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            height: 46px;
+            width: 100%;
+            padding: 0 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 14px;
+            font-size: 14px;
+            outline: none;
+            background: rgba(255,255,255,0.96);
+            transition: all 0.2s ease;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            border-color: rgba(37, 99, 235, 0.40);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.10);
+            background: white;
+        }
+
+        .search-group {
+            grid-column: span 2;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            align-items: end;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn,
+        .clear-btn {
+            height: 46px;
+            padding: 0 18px;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .filter-btn {
+            background: var(--blue);
+            color: white;
+        }
+
+        .filter-btn:hover {
+            background: var(--blue-hover);
+        }
+
+        .clear-btn {
+            background: #eef2ff;
+            color: #3730a3;
+            border: 1px solid #c7d2fe;
+        }
+
+        .clear-btn:hover {
+            background: #e0e7ff;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1480px;
+        }
+
+        th, td {
+            padding: 16px 12px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: rgba(248, 250, 252, 0.92);
+            color: #374151;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+
+        td {
+            font-size: 14px;
+            color: #1f2937;
+        }
+
+        .cell-title {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .cell-main {
+            font-size: 14px;
+            font-weight: 700;
+            color: #111827;
+            line-height: 1.6;
+            word-break: break-word;
+        }
+
+        .cell-sub {
+            font-size: 12px;
+            color: #6b7280;
+            line-height: 1.6;
+            margin-top: 4px;
+            word-break: break-word;
+        }
+
+        .price {
+            font-size: 18px;
+            font-weight: 800;
+            color: #111827;
+            line-height: 1.35;
+            letter-spacing: -0.02em;
+            margin-top: 6px;
+        }
+
+        .order-id {
+            font-weight: 800;
+            font-size: 16px;
+            letter-spacing: -0.02em;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .badge-paid {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-unpaid {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-waiting {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-done {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-processing {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .badge-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-cancel {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .status-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .shipping-box {
+            min-width: 260px;
+        }
+
+        .address-text,
+        .note-text {
+            white-space: normal;
+            line-height: 1.7;
+        }
+
+        .action-cell {
+            min-width: 220px;
+        }
+
+        .quick-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 180px;
+        }
+
+        .quick-actions form {
+            margin: 0;
+            width: 100%;
+        }
+
+        .quick-btn {
+            width: 100%;
+            border: none;
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-weight: 800;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 1.2;
+            transition: 0.2s ease;
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+        }
+
+        .quick-btn:hover {
+            transform: translateY(-1px);
+            opacity: 0.97;
+        }
+
+        .quick-paid {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+        }
+
+        .quick-done {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        }
+
+        .quick-cancel {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .action-done,
+        .action-cancelled {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 150px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .action-done {
+            background: #ecfdf5;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .action-cancelled {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .muted {
+            color: #6b7280;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .empty-row {
+            text-align: center;
+            padding: 30px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .pagination {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+            justify-content: center;
+        }
+
+        .page-btn,
+        .page-current {
+            min-width: 42px;
+            height: 42px;
+            padding: 0 14px;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .page-btn {
+            background: white;
+            color: #2563eb;
+            border: 1px solid #bfdbfe;
+            transition: 0.2s ease;
+        }
+
+        .page-btn:hover {
+            background: #eff6ff;
+        }
+
+        .page-current {
+            background: #2563eb;
+            color: white;
+            border: 1px solid #2563eb;
+        }
+
+        .page-disabled {
+            pointer-events: none;
+            opacity: 0.45;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: min(420px, calc(100vw - 24px));
+        }
+
+        .toast {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.97);
+            border: 1px solid rgba(17, 24, 39, 0.08);
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+            animation: toastIn 0.28s ease;
+        }
+
+        .toast-icon {
+            flex: 0 0 38px;
+            width: 38px;
+            height: 38px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 2px;
+        }
+
+        .toast-message {
+            font-size: 14px;
+            color: #374151;
+            line-height: 1.5;
+        }
+
+        .toast-close {
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            color: #6b7280;
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        .toast-success {
+            border-left: 5px solid #16a34a;
+        }
+
+        .toast-success .toast-icon {
+            background: rgba(34, 197, 94, 0.12);
+            color: #166534;
+        }
+
+        .toast-hide {
+            animation: toastOut 0.25s ease forwards;
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateY(-14px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes toastOut {
+            from {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(-10px) scale(0.98);
+            }
+        }
+
+        @media (max-width: 1180px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-bar {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .search-group {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .filter-bar {
+                grid-template-columns: 1fr;
+            }
+
+            .search-group {
+                grid-column: span 1;
+            }
+
+            .filter-actions {
+                width: 100%;
+            }
+
+            .filter-btn,
+            .clear-btn {
+                flex: 1;
+            }
+
+            .hero-mini {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                width: min(100% - 20px, var(--container));
+            }
+
+            .topbar {
+                padding: 14px 0;
+            }
+
+            .hero-card {
+                padding: 24px 20px;
+                border-radius: 24px;
+            }
+
+            .hero-title {
+                font-size: 34px;
+            }
+
+            .hero-desc {
+                font-size: 14px;
+            }
+
+            .toolbar,
+            .filter-bar {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+
+            .top-actions a {
+                width: 100%;
+            }
+
+            .toast-container {
+                left: 12px;
+                right: 12px;
+                width: auto;
+            }
+        }
+    </style>
 </head>
-<body style="font-family: Arial; margin: 20px;">
+<body>
 
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-    <h1 style="margin: 0;">📦 Quản lý đơn hàng</h1>
-
-    <div style="display: flex; gap: 10px;">
-        <a href="/admin"
-           style="background: #007bff; color: white; padding: 10px 16px; text-decoration: none; border-radius: 6px;">
-            ← Dashboard
-        </a>
-
-        <a href="/"
-           style="background: green; color: white; padding: 10px 16px; text-decoration: none; border-radius: 6px;">
-            🏠 Trang chủ
-        </a>
+<div class="toast-container">
+    <div th:if="${successMessage}" class="toast toast-success auto-toast">
+        <div class="toast-icon">✓</div>
+        <div class="toast-content">
+            <div class="toast-title">Thành công</div>
+            <div class="toast-message" th:text="${successMessage}"></div>
+        </div>
+        <button type="button" class="toast-close" onclick="closeToast(this)">×</button>
     </div>
 </div>
 
-<div th:if="${successMessage}"
-     style="margin-bottom: 20px; padding: 12px; background-color: #d4edda; color: #155724; border-radius: 6px;">
-    <span th:text="${successMessage}"></span>
+<div class="topbar-wrap">
+    <div class="container topbar">
+        <div class="brand">
+            <div class="brand-logo">📦</div>
+            <div class="brand-text">
+                <h1>GreenSpace Orders</h1>
+                <p>Quản lý đơn hàng rõ ràng, nhanh và hiện đại hơn</p>
+            </div>
+        </div>
+
+        <div class="top-actions">
+            <a href="/admin" class="btn btn-blue">← Dashboard</a>
+            <a href="/" class="btn btn-green">🏠 Trang chủ</a>
+        </div>
+    </div>
 </div>
 
-<table border="1" cellpadding="10" style="border-collapse: collapse; width: 100%;">
-    <tr>
-        <th>ID</th>
-        <th>User</th>
-        <th>Tổng tiền</th>
-        <th>Trạng thái</th>
-        <th>Ngày</th>
-        <th>Hành động</th>
-    </tr>
+<div class="page-shell">
+    <div class="container">
+        <section class="hero-card">
+            <div class="hero-grid">
+                <div>
+                    <div class="hero-tag">ORDER MANAGEMENT</div>
+                    <h2 class="hero-title">Theo dõi và xử lý đơn hàng nhanh hơn</h2>
+                    <p class="hero-desc">
+                        Tìm kiếm, lọc, xác nhận thanh toán, hoàn tất hoặc hủy đơn chỉ trong một màn hình.
+                        Giao diện được tối ưu để admin thao tác nhanh và ít nhầm hơn.
+                    </p>
+                </div>
 
-    <tr th:each="o : ${orders}">
-        <td th:text="${o.id}"></td>
-        <td th:text="${o.user.username}"></td>
-        <td th:text="${o.totalAmount}"></td>
+                <div class="hero-mini">
+                    <div class="hero-box">
+                        <strong th:text="${currentPage + 1}">1</strong>
+                        <span>Trang hiện tại</span>
+                    </div>
+                    <div class="hero-box">
+                        <strong th:text="${totalPages == 0 ? 1 : totalPages}">1</strong>
+                        <span>Tổng số trang</span>
+                    </div>
+                    <div class="hero-box">
+                        <strong th:text="${#lists.size(orders)}">0</strong>
+                        <span>Đơn trong trang</span>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-        <td>
-            <span th:text="${o.status}"
-                  th:style="${o.status == 'DONE'} ? 'color: green' :
-                            (${o.status == 'CANCELLED'} ? 'color: red' : 'color: orange')">
-            </span>
-        </td>
+        <div class="card">
+            <div class="toolbar">
+                <div class="toolbar-text">
+                    Hiển thị 10 đơn mỗi trang • Trang
+                    <span th:text="${currentPage + 1}">1</span> /
+                    <span th:text="${totalPages == 0 ? 1 : totalPages}">1</span>
+                </div>
+                <div class="toolbar-text">
+                    Tổng đơn trong trang này:
+                    <span th:text="${#lists.size(orders)}">0</span>
+                </div>
+            </div>
 
-        <td th:text="${o.createdAt}"></td>
+            <form th:action="@{/admin/orders}" method="get" class="filter-bar">
+                <div class="filter-group">
+                    <label for="fromDate">Từ ngày</label>
+                    <input type="date" id="fromDate" name="fromDate" th:value="${fromDate}">
+                </div>
 
-        <td>
-            <form th:action="@{/admin/orders/update-status}" method="post">
-                <input type="hidden" name="id" th:value="${o.id}">
+                <div class="filter-group">
+                    <label for="toDate">Đến ngày</label>
+                    <input type="date" id="toDate" name="toDate" th:value="${toDate}">
+                </div>
 
-                <select name="status">
-                    <option value="PENDING" th:selected="${o.status=='PENDING'}">PENDING</option>
-                    <option value="PROCESSING" th:selected="${o.status=='PROCESSING'}">PROCESSING</option>
-                    <option value="DONE" th:selected="${o.status=='DONE'}">DONE</option>
-                    <option value="CANCELLED" th:selected="${o.status=='CANCELLED'}">CANCELLED</option>
-                </select>
+                <div class="filter-group search-group">
+                    <label for="keyword">Tìm kiếm</label>
+                    <input type="text" id="keyword" name="keyword" placeholder="Tìm ID / SĐT / tên người nhận" th:value="${keyword}">
+                </div>
 
-                <button type="submit">Cập nhật</button>
+                <div class="filter-group">
+                    <label for="status">Trạng thái đơn</label>
+                    <select id="status" name="status">
+                        <option value="">-- Tất cả --</option>
+                        <option value="PENDING" th:selected="${status == 'PENDING'}">PENDING</option>
+                        <option value="PENDING_PAYMENT" th:selected="${status == 'PENDING_PAYMENT'}">PENDING_PAYMENT</option>
+                        <option value="PROCESSING" th:selected="${status == 'PROCESSING'}">PROCESSING</option>
+                        <option value="DONE" th:selected="${status == 'DONE'}">DONE</option>
+                        <option value="CANCELLED" th:selected="${status == 'CANCELLED'}">CANCELLED</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="payment">Phương thức thanh toán</label>
+                    <select id="payment" name="payment">
+                        <option value="">-- Tất cả --</option>
+                        <option value="COD" th:selected="${payment == 'COD'}">COD</option>
+                        <option value="BANK_QR" th:selected="${payment == 'BANK_QR'}">BANK_QR</option>
+                    </select>
+                </div>
+
+                <div class="filter-actions">
+                    <button type="submit" class="filter-btn">Lọc đơn</button>
+                    <a th:href="@{/admin/orders}" class="clear-btn">Bỏ lọc</a>
+                </div>
             </form>
-        </td>
-    </tr>
 
-</table>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Đơn hàng</th>
+                        <th>Khách hàng</th>
+                        <th>Thanh toán</th>
+                        <th>Trạng thái</th>
+                        <th>Giao hàng</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="o : ${orders}">
+                        <td>
+                            <div class="order-id" th:text="'#' + ${o.id}"></div>
+                            <div class="cell-sub" th:text="${#temporals.format(o.createdAt, 'dd/MM/yyyy HH:mm')}"></div>
+                            <div class="price" th:text="${#numbers.formatDecimal(o.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' VND'"></div>
+                        </td>
+
+                        <td>
+                            <div class="cell-title">Tài khoản</div>
+                            <div class="cell-main" th:text="${o.user.username}"></div>
+
+                            <div class="cell-title" style="margin-top:10px;">Người nhận</div>
+                            <div class="cell-main" th:text="${o.receiverName} ?: '-'"></div>
+
+                            <div class="cell-title" style="margin-top:10px;">Số điện thoại</div>
+                            <div class="cell-main" th:text="${o.phone} ?: '-'"></div>
+                        </td>
+
+                        <td>
+                            <div class="status-stack">
+                                <div>
+                                    <div class="cell-title">Phương thức</div>
+                                    <span class="badge"
+                                          th:classappend="${o.paymentMethod == 'BANK_QR'} ? ' badge-processing' : ' badge-pending'"
+                                          th:text="${o.paymentMethod}"></span>
+                                </div>
+
+                                <div>
+                                    <div class="cell-title">Trạng thái thanh toán</div>
+                                    <span th:if="${o.paymentStatus == 'PAID'}" class="badge badge-paid">PAID</span>
+                                    <span th:if="${o.paymentStatus == 'UNPAID'}" class="badge badge-unpaid">UNPAID</span>
+                                    <span th:if="${o.paymentStatus == 'WAITING_TRANSFER'}" class="badge badge-waiting">WAITING_TRANSFER</span>
+                                </div>
+
+                                <div>
+                                    <div class="cell-title">Mã chuyển khoản</div>
+                                    <div class="cell-main" th:text="${o.paymentReference} ?: '-'"></div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <div class="status-stack">
+                                <div>
+                                    <div class="cell-title">Trạng thái đơn</div>
+                                    <span th:if="${o.status == 'DONE'}" class="badge badge-done">DONE</span>
+                                    <span th:if="${o.status == 'PROCESSING'}" class="badge badge-processing">PROCESSING</span>
+                                    <span th:if="${o.status == 'PENDING'}" class="badge badge-pending">PENDING</span>
+                                    <span th:if="${o.status == 'PENDING_PAYMENT'}" class="badge badge-waiting">PENDING_PAYMENT</span>
+                                    <span th:if="${o.status == 'CANCELLED'}" class="badge badge-cancel">CANCELLED</span>
+                                </div>
+
+                                <div th:if="${o.status == 'DONE'}" class="muted">
+                                    Đơn đã hoàn tất
+                                </div>
+
+                                <div th:if="${o.status == 'CANCELLED'}" class="muted">
+                                    Đơn đã hủy
+                                </div>
+                            </div>
+                        </td>
+
+                        <td class="shipping-box">
+                            <div class="cell-title">Địa chỉ giao hàng</div>
+                            <div class="cell-main address-text" th:text="${o.address} ?: '-'"></div>
+
+                            <div class="cell-title" style="margin-top:10px;">Ghi chú</div>
+                            <div class="cell-sub note-text" th:text="${o.note} ?: 'Không có ghi chú'"></div>
+                        </td>
+
+                        <td class="action-cell">
+                            <div class="quick-actions" th:if="${o.status != 'DONE' and o.status != 'CANCELLED'}">
+
+                                <form th:action="@{/admin/orders/quick-paid}" method="post"
+                                      th:if="${o.paymentStatus != 'PAID'}">
+                                    <input type="hidden" name="id" th:value="${o.id}">
+                                    <input type="hidden" name="page" th:value="${currentPage}">
+                                    <input type="hidden" name="fromDate" th:value="${fromDate}">
+                                    <input type="hidden" name="toDate" th:value="${toDate}">
+                                    <input type="hidden" name="keyword" th:value="${keyword}">
+                                    <input type="hidden" name="status" th:value="${status}">
+                                    <input type="hidden" name="payment" th:value="${payment}">
+                                    <button type="submit" class="quick-btn quick-paid">Xác nhận PAID</button>
+                                </form>
+
+                                <form th:action="@{/admin/orders/quick-done}" method="post">
+                                    <input type="hidden" name="id" th:value="${o.id}">
+                                    <input type="hidden" name="page" th:value="${currentPage}">
+                                    <input type="hidden" name="fromDate" th:value="${fromDate}">
+                                    <input type="hidden" name="toDate" th:value="${toDate}">
+                                    <input type="hidden" name="keyword" th:value="${keyword}">
+                                    <input type="hidden" name="status" th:value="${status}">
+                                    <input type="hidden" name="payment" th:value="${payment}">
+                                    <button type="submit" class="quick-btn quick-done">Hoàn tất đơn</button>
+                                </form>
+
+                                <form th:action="@{/admin/orders/quick-cancel}" method="post"
+                                      onsubmit="return confirm('Hủy đơn này và hoàn lại tồn kho?');">
+                                    <input type="hidden" name="id" th:value="${o.id}">
+                                    <input type="hidden" name="page" th:value="${currentPage}">
+                                    <input type="hidden" name="fromDate" th:value="${fromDate}">
+                                    <input type="hidden" name="toDate" th:value="${toDate}">
+                                    <input type="hidden" name="keyword" th:value="${keyword}">
+                                    <input type="hidden" name="status" th:value="${status}">
+                                    <input type="hidden" name="payment" th:value="${payment}">
+                                    <button type="submit" class="quick-btn quick-cancel">Hủy đơn</button>
+                                </form>
+                            </div>
+
+                            <div th:if="${o.status == 'DONE'}" class="action-done">
+                                Đơn đã hoàn tất
+                            </div>
+
+                            <div th:if="${o.status == 'CANCELLED'}" class="action-cancelled">
+                                Đơn đã hủy
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(orders)}">
+                        <td colspan="6" class="empty-row">Không có đơn nào phù hợp bộ lọc.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="pagination" th:if="${totalPages > 0}">
+            <a th:href="@{/admin/orders(page=${currentPage - 1}, fromDate=${fromDate}, toDate=${toDate}, keyword=${keyword}, status=${status}, payment=${payment})}"
+               class="page-btn"
+               th:classappend="${currentPage == 0} ? ' page-disabled' : ''">
+                ←
+            </a>
+
+            <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                <span th:if="${i == currentPage}" class="page-current" th:text="${i + 1}"></span>
+
+                <a th:if="${i != currentPage}"
+                   th:href="@{/admin/orders(page=${i}, fromDate=${fromDate}, toDate=${toDate}, keyword=${keyword}, status=${status}, payment=${payment})}"
+                   class="page-btn"
+                   th:text="${i + 1}"></a>
+            </th:block>
+
+            <a th:href="@{/admin/orders(page=${currentPage + 1}, fromDate=${fromDate}, toDate=${toDate}, keyword=${keyword}, status=${status}, payment=${payment})}"
+               class="page-btn"
+               th:classappend="${currentPage >= totalPages - 1} ? ' page-disabled' : ''">
+                →
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function closeToast(button) {
+        const toast = button.closest('.toast');
+        if (!toast) return;
+        toast.classList.add('toast-hide');
+        setTimeout(() => toast.remove(), 250);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const toasts = document.querySelectorAll('.auto-toast');
+        toasts.forEach((toast, index) => {
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.classList.add('toast-hide');
+                    setTimeout(() => {
+                        if (toast.parentNode) toast.remove();
+                    }, 250);
+                }
+            }, 3800 + index * 250);
+        });
+    });
+</script>
 
 </body>
 </html>

@@ -24,6 +24,7 @@ public class CustomUserDetailsService implements UserDetailsService {
                 .password(user.getPassword())
                 .roles(user.getRole().replace("ROLE_", ""))
                 .disabled(!Boolean.TRUE.equals(user.getEnabled()))
+                .accountLocked(Boolean.TRUE.equals(user.getLocked()))
                 .build();
     }
 }

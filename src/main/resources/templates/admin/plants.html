@@ -1,66 +1,792 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Admin - Quản lý cây</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý cây | GreenSpace Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg:
+                radial-gradient(circle at top left, rgba(34, 197, 94, 0.08), transparent 26%),
+                radial-gradient(circle at top right, rgba(59, 130, 246, 0.08), transparent 20%),
+                #f5f7f8;
+            --surface: rgba(255, 255, 255, 0.84);
+            --surface-strong: #ffffff;
+            --surface-soft: #f8fafc;
+            --text: #111827;
+            --muted: #6b7280;
+            --line: rgba(17, 24, 39, 0.08);
+            --line-strong: rgba(17, 24, 39, 0.12);
+            --primary: #0f172a;
+            --green: #16a34a;
+            --green-hover: #15803d;
+            --blue: #2563eb;
+            --blue-hover: #1d4ed8;
+            --purple: #7c3aed;
+            --purple-hover: #6d28d9;
+            --red: #dc2626;
+            --red-hover: #b91c1c;
+            --shadow: 0 24px 60px rgba(15, 23, 42, 0.10);
+            --shadow-soft: 0 16px 40px rgba(15, 23, 42, 0.08);
+            --radius-xl: 30px;
+            --radius-lg: 24px;
+            --radius-md: 18px;
+            --radius-sm: 14px;
+            --container: 1500px;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        .container {
+            width: min(var(--container), calc(100% - 32px));
+            margin: 0 auto;
+        }
+
+        .topbar-wrap {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(18px);
+            background: rgba(245, 247, 248, 0.72);
+            border-bottom: 1px solid rgba(17, 24, 39, 0.06);
+        }
+
+        .topbar {
+            min-height: 78px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-logo {
+            width: 46px;
+            height: 46px;
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #0f172a, #1f7a4d);
+            color: white;
+            font-size: 22px;
+            box-shadow: 0 14px 30px rgba(31, 122, 77, 0.22);
+        }
+
+        .brand-text h1 {
+            margin: 0;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .brand-text p {
+            margin: 3px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            outline: none;
+            cursor: pointer;
+            border-radius: 999px;
+            padding: 12px 18px;
+            font-size: 14px;
+            font-weight: 700;
+            transition: all 0.24s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-blue {
+            background: var(--blue);
+            box-shadow: 0 14px 30px rgba(37, 99, 235, 0.18);
+        }
+
+        .btn-blue:hover {
+            background: var(--blue-hover);
+        }
+
+        .btn-green {
+            background: var(--green);
+            box-shadow: 0 14px 30px rgba(22, 163, 74, 0.18);
+        }
+
+        .btn-green:hover {
+            background: var(--green-hover);
+        }
+
+        .btn-purple {
+            background: var(--purple);
+            box-shadow: 0 14px 30px rgba(124, 58, 237, 0.18);
+        }
+
+        .btn-purple:hover {
+            background: var(--purple-hover);
+        }
+
+        .page-shell {
+            padding: 28px 0 42px;
+        }
+
+        .hero-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 34px;
+            padding: 34px;
+            background:
+                linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(22, 101, 52, 0.92)),
+                url('https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=1400&q=80') center/cover;
+            box-shadow: var(--shadow);
+            color: white;
+        }
+
+        .hero-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 18% 20%, rgba(255,255,255,0.14), transparent 20%),
+                radial-gradient(circle at 82% 78%, rgba(255,255,255,0.10), transparent 24%);
+            pointer-events: none;
+        }
+
+        .hero-grid {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 1.08fr 0.92fr;
+            gap: 24px;
+            align-items: end;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.14);
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-title {
+            margin: 0 0 14px;
+            font-size: clamp(34px, 5vw, 56px);
+            line-height: 1.03;
+            letter-spacing: -0.05em;
+            font-weight: 800;
+        }
+
+        .hero-desc {
+            margin: 0;
+            max-width: 680px;
+            color: rgba(255,255,255,0.84);
+            font-size: 15px;
+            line-height: 1.85;
+        }
+
+        .hero-mini {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .hero-box {
+            background: rgba(255,255,255,0.10);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 20px;
+            padding: 18px 16px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+        }
+
+        .hero-box strong {
+            display: block;
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .hero-box span {
+            display: block;
+            color: rgba(255,255,255,0.76);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .card {
+            margin-top: 24px;
+            background: var(--surface);
+            border: 1px solid rgba(255,255,255,0.75);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+            backdrop-filter: blur(18px);
+            overflow: hidden;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            padding: 22px 24px 18px;
+            border-bottom: 1px solid var(--line);
+            flex-wrap: wrap;
+            background: rgba(250, 250, 250, 0.72);
+        }
+
+        .card-title-wrap .eyebrow {
+            display: inline-block;
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: var(--green);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 800;
+        }
+
+        .card-title-wrap h2 {
+            margin: 0;
+            font-size: 28px;
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+        }
+
+        .card-title-wrap p {
+            margin: 8px 0 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1180px;
+        }
+
+        th, td {
+            padding: 16px 12px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            background: rgba(248, 250, 252, 0.92);
+            color: #374151;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+
+        td {
+            font-size: 14px;
+            color: #1f2937;
+        }
+
+        .plant-cell {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 270px;
+        }
+
+        .plant-thumb {
+            width: 72px;
+            height: 72px;
+            object-fit: cover;
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            background: #f3f4f6;
+            flex-shrink: 0;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        .thumb-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #9ca3af;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .plant-name {
+            font-weight: 800;
+            font-size: 16px;
+            line-height: 1.4;
+            margin-bottom: 4px;
+            letter-spacing: -0.02em;
+        }
+
+        .plant-category {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .price {
+            font-weight: 800;
+            font-size: 18px;
+            color: #166534;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+        }
+
+        .stock-badge {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .stock-good {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .stock-low {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .stock-out {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            min-width: 180px;
+        }
+
+        .action-link,
+        .action-btn {
+            border: none;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-weight: 800;
+            font-size: 13px;
+            text-decoration: none;
+            color: white;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s ease;
+            line-height: 1.2;
+        }
+
+        .action-link:hover,
+        .action-btn:hover {
+            transform: translateY(-1px);
+            opacity: 0.97;
+        }
+
+        .action-edit {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.16);
+        }
+
+        .action-delete {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            box-shadow: 0 10px 20px rgba(220, 38, 38, 0.14);
+        }
+
+        .empty-row {
+            text-align: center;
+            padding: 30px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: min(420px, calc(100vw - 24px));
+        }
+
+        .toast {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.97);
+            border: 1px solid rgba(17, 24, 39, 0.08);
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+            animation: toastIn 0.28s ease;
+        }
+
+        .toast-icon {
+            flex: 0 0 38px;
+            width: 38px;
+            height: 38px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .toast-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .toast-title {
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 2px;
+        }
+
+        .toast-message {
+            font-size: 14px;
+            color: #374151;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .toast-close {
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            color: #6b7280;
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        .toast-success {
+            border-left: 5px solid #16a34a;
+        }
+
+        .toast-success .toast-icon {
+            background: rgba(34, 197, 94, 0.12);
+            color: #166534;
+        }
+
+        .toast-hide {
+            animation: toastOut 0.25s ease forwards;
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateY(-14px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes toastOut {
+            from {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(-10px) scale(0.98);
+            }
+        }
+
+        @media (max-width: 1180px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-mini {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                width: min(100% - 20px, var(--container));
+            }
+
+            .topbar {
+                padding: 14px 0;
+            }
+
+            .hero-card {
+                padding: 24px 20px;
+                border-radius: 24px;
+            }
+
+            .hero-title {
+                font-size: 34px;
+            }
+
+            .hero-desc {
+                font-size: 14px;
+            }
+
+            .hero-mini {
+                grid-template-columns: 1fr;
+            }
+
+            .card-header,
+            .card-body {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+
+            .card-title-wrap h2 {
+                font-size: 24px;
+            }
+
+            .toast-container {
+                left: 12px;
+                right: 12px;
+                width: auto;
+            }
+
+            .top-actions a {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
-<body style="font-family: Arial; margin: 20px;">
+<body>
 
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-
-    <h1 style="margin: 0;">Quản lý cây 🌱</h1>
-
-    <div style="display: flex; gap: 10px;">
-
-        <a href="/admin"
-           style="background-color: #6f42c1; color: white; padding: 8px 12px; text-decoration: none; border-radius: 6px;">
-            📊 Dashboard
-        </a>
-
-        <a href="/"
-           style="background-color: #007bff; color: white; padding: 8px 12px; text-decoration: none; border-radius: 6px;">
-            ← Trang chủ
-        </a>
-
-        <a href="/admin/plants/create"
-           style="background-color: green; color: white; padding: 8px 12px; text-decoration: none; border-radius: 6px;">
-            ➕ Thêm cây
-        </a>
-
+<div class="toast-container">
+    <div th:if="${successMessage}" class="toast toast-success auto-toast">
+        <div class="toast-icon">✓</div>
+        <div class="toast-content">
+            <div class="toast-title">Thành công</div>
+            <div class="toast-message" th:text="${successMessage}"></div>
+        </div>
+        <button type="button" class="toast-close" onclick="closeToast(this)">×</button>
     </div>
-
 </div>
 
+<div class="topbar-wrap">
+    <div class="container topbar">
+        <div class="brand">
+            <div class="brand-logo">🌱</div>
+            <div class="brand-text">
+                <h1>GreenSpace Plants</h1>
+                <p>Quản lý sản phẩm cây cảnh trực quan và hiện đại hơn</p>
+            </div>
+        </div>
 
-
-<hr>
-
-<div th:if="${successMessage}" style="color: green;">
-    <p th:text="${successMessage}"></p>
+        <div class="top-actions">
+            <a href="/admin" class="btn btn-purple">📊 Dashboard</a>
+            <a href="/" class="btn btn-blue">← Trang chủ</a>
+            <a href="/admin/plants/create" class="btn btn-green">➕ Thêm cây</a>
+        </div>
+    </div>
 </div>
 
-<table border="1" cellpadding="10">
-    <tr>
-        <th>ID</th>
-        <th>Tên</th>
-        <th>Giá</th>
-        <th>Hành động</th>
-    </tr>
+<div class="page-shell">
+    <div class="container">
+        <section class="hero-card">
+            <div class="hero-grid">
+                <div>
+                    <div class="hero-tag">PLANT MANAGEMENT</div>
+                    <h2 class="hero-title">Quản lý danh sách cây trong hệ thống</h2>
+                    <p class="hero-desc">
+                        Theo dõi ảnh sản phẩm, giá bán, danh mục và tồn kho trong một giao diện rõ ràng hơn,
+                        dễ thao tác hơn và đồng bộ với toàn bộ trang admin GreenSpace.
+                    </p>
+                </div>
 
-    <tr th:each="p : ${plants}">
-        <td th:text="${p.id}"></td>
-        <td th:text="${p.name}"></td>
-        <td th:text="${p.price}"></td>
-        <td>
-            <a th:href="@{/admin/plants/edit/{id}(id=${p.id})}">Sửa</a>
+                <div class="hero-mini">
+                    <div class="hero-box">
+                        <strong th:text="${#lists.size(plants)}">0</strong>
+                        <span>Sản phẩm hiện có</span>
+                    </div>
+                    <div class="hero-box">
+                        <strong>Easy</strong>
+                        <span>Quản lý nhanh</span>
+                    </div>
+                    <div class="hero-box">
+                        <strong>Clean</strong>
+                        <span>Giao diện đồng bộ</span>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-            <form th:action="@{/admin/plants/delete}" method="post" style="display:inline;">
-                <input type="hidden" name="id" th:value="${p.id}">
-                <button type="submit">Xóa</button>
-            </form>
-        </td>
-    </tr>
-</table>
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title-wrap">
+                    <span class="eyebrow">Danh sách sản phẩm</span>
+                    <h2>Toàn bộ cây cảnh</h2>
+                    <p>Quản lý ảnh, giá, tồn kho và chỉnh sửa thông tin từng sản phẩm.</p>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Sản phẩm</th>
+                            <th>Giá</th>
+                            <th>Tồn kho</th>
+                            <th>Hành động</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                        <tr th:each="p : ${plants}">
+                            <td th:text="${p.id}"></td>
+
+                            <td>
+                                <div class="plant-cell">
+                                    <img th:if="${p.imageUrl != null and !#strings.isEmpty(p.imageUrl)}"
+                                         th:src="${p.imageUrl}"
+                                         alt="Ảnh cây"
+                                         class="plant-thumb">
+
+                                    <div th:if="${p.imageUrl == null or #strings.isEmpty(p.imageUrl)}"
+                                         class="plant-thumb thumb-placeholder">
+                                        No img
+                                    </div>
+
+                                    <div>
+                                        <div class="plant-name" th:text="${p.name}"></div>
+                                        <div class="plant-category"
+                                             th:text="${(p.category != null and !#strings.isEmpty(p.category)) ? p.category : 'Chưa có danh mục'}"></div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td class="price">
+                                <span th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')}"></span> VND
+                            </td>
+
+                            <td>
+                                <span th:if="${p.stock > 5}" class="stock-badge stock-good">
+                                    <span th:text="${p.stock}"></span> sản phẩm
+                                </span>
+
+                                <span th:if="${p.stock > 0 and p.stock <= 5}" class="stock-badge stock-low">
+                                    <span th:text="${p.stock}"></span> sản phẩm
+                                </span>
+
+                                <span th:if="${p.stock <= 0}" class="stock-badge stock-out">
+                                    Hết hàng
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="actions-cell">
+                                    <a th:href="@{/admin/plants/edit/{id}(id=${p.id})}" class="action-link action-edit">
+                                        Sửa
+                                    </a>
+
+                                    <form th:action="@{/admin/plants/delete}" method="post" style="display:inline;"
+                                          onsubmit="return confirm('Bạn có chắc muốn xóa cây này không?');">
+                                        <input type="hidden" name="id" th:value="${p.id}">
+                                        <button type="submit" class="action-btn action-delete">Xóa</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(plants)}">
+                            <td colspan="5" class="empty-row">Chưa có cây nào trong hệ thống.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function closeToast(button) {
+        const toast = button.closest('.toast');
+        if (!toast) return;
+        toast.classList.add('toast-hide');
+        setTimeout(() => toast.remove(), 250);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const toasts = document.querySelectorAll('.auto-toast');
+        toasts.forEach((toast, index) => {
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.classList.add('toast-hide');
+                    setTimeout(() => toast.remove(), 250);
+                }
+            }, 3800 + index * 250);
+        });
+    });
+</script>
 
 </body>
 </html>

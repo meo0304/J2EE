@@ -3,17 +3,22 @@ package com.example.do_an_ck_J2EE.controller;
 import com.example.do_an_ck_J2EE.entity.CartItem;
 import com.example.do_an_ck_J2EE.entity.Plant;
 import com.example.do_an_ck_J2EE.entity.User;
+import com.example.do_an_ck_J2EE.entity.Voucher;
 import com.example.do_an_ck_J2EE.repository.CartItemRepository;
 import com.example.do_an_ck_J2EE.repository.PlantRepository;
 import com.example.do_an_ck_J2EE.repository.UserRepository;
+import com.example.do_an_ck_J2EE.repository.VoucherRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Controller
@@ -24,20 +29,41 @@ public class CartController {
     private final CartItemRepository cartItemRepository;
     private final PlantRepository plantRepository;
     private final UserRepository userRepository;
+    private final VoucherRepository voucherRepository;
+
+    private static final double SHIPPING_FEE = 30000.0;
+    private static final double FREE_SHIP_THRESHOLD = 300000.0;
 
     @PostMapping("/add")
-    public String addToCart(@RequestParam Long plantId, Authentication auth, RedirectAttributes redirectAttributes) {
-        String username = auth.getName();
-        User user = userRepository.findByUsername(username).orElseThrow();
+    public String addToCart(@RequestParam Long plantId,
+                            Authentication auth,
+                            RedirectAttributes redirectAttributes) {
+
+        User user = getCurrentUser(auth);
         Plant plant = plantRepository.findById(plantId).orElseThrow();
+
+        if (plant.getStock() == null || plant.getStock() <= 0) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Sản phẩm \"" + plant.getName() + "\" đã hết hàng.");
+            return "redirect:/";
+        }
 
         Optional<CartItem> existingItem = cartItemRepository.findByUserAndPlant(user, plant);
 
         if (existingItem.isPresent()) {
             CartItem item = existingItem.get();
+
+            if (item.getQuantity() >= plant.getStock()) {
+                redirectAttributes.addFlashAttribute("errorMessage",
+                        "Số lượng trong giỏ đã đạt tồn kho tối đa của \"" + plant.getName() + "\".");
+                return "redirect:/cart";
+            }
+
             item.setQuantity(item.getQuantity() + 1);
             cartItemRepository.save(item);
-            redirectAttributes.addFlashAttribute("successMessage", "Đã tăng số lượng \"" + plant.getName() + "\" trong giỏ hàng.");
+
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Đã tăng số lượng \"" + plant.getName() + "\" trong giỏ hàng.");
         } else {
             CartItem item = CartItem.builder()
                     .user(user)
@@ -45,41 +71,102 @@ public class CartController {
                     .quantity(1)
                     .build();
             cartItemRepository.save(item);
-            redirectAttributes.addFlashAttribute("successMessage", "Đã thêm \"" + plant.getName() + "\" vào giỏ hàng.");
+
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Đã thêm \"" + plant.getName() + "\" vào giỏ hàng.");
         }
 
         return "redirect:/cart";
     }
 
     @GetMapping
-    public String viewCart(Model model, Authentication auth) {
-        String username = auth.getName();
-        User user = userRepository.findByUsername(username).orElseThrow();
+    public String viewCart(@RequestParam(required = false) String voucher,
+                           Model model,
+                           Authentication auth) {
 
+        User user = getCurrentUser(auth);
         List<CartItem> items = cartItemRepository.findByUser(user);
 
-        double total = items.stream()
+        double subtotal = items.stream()
                 .mapToDouble(item -> item.getPlant().getPrice() * item.getQuantity())
                 .sum();
 
+        double shippingFee = calculateShippingFee(subtotal);
+        double discountAmount = 0.0;
+        String appliedVoucherCode = null;
+        String voucherMessage = null;
+        String voucherError = null;
+
+        if (voucher != null && !voucher.isBlank()) {
+            Optional<Voucher> voucherOptional = voucherRepository.findByCodeIgnoreCase(voucher.trim());
+
+            if (voucherOptional.isPresent()) {
+                Voucher foundVoucher = voucherOptional.get();
+                String validationError = validateVoucher(foundVoucher, subtotal);
+
+                if (validationError == null) {
+                    discountAmount = calculateDiscount(foundVoucher, subtotal);
+                    appliedVoucherCode = foundVoucher.getCode();
+                    voucherMessage = "Áp mã voucher thành công: " + foundVoucher.getCode();
+                } else {
+                    voucherError = validationError;
+                }
+            } else {
+                voucherError = "Mã voucher không tồn tại.";
+            }
+        }
+
+        double finalTotal = Math.max(0, subtotal + shippingFee - discountAmount);
+
         model.addAttribute("cartItems", items);
-        model.addAttribute("total", total);
+        model.addAttribute("subtotal", subtotal);
+        model.addAttribute("shippingFee", shippingFee);
+        model.addAttribute("discountAmount", discountAmount);
+        model.addAttribute("finalTotal", finalTotal);
+        model.addAttribute("appliedVoucherCode", appliedVoucherCode);
+        model.addAttribute("voucherMessage", voucherMessage);
+        model.addAttribute("voucherError", voucherError);
 
         return "cart";
     }
 
     @PostMapping("/increase")
-    public String increaseQuantity(@RequestParam Long cartItemId, RedirectAttributes redirectAttributes) {
+    public String increaseQuantity(@RequestParam Long cartItemId,
+                                   Authentication auth,
+                                   RedirectAttributes redirectAttributes) {
+        User user = getCurrentUser(auth);
         CartItem item = cartItemRepository.findById(cartItemId).orElseThrow();
+
+        if (!item.getUser().getId().equals(user.getId())) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Bạn không có quyền sửa sản phẩm này.");
+            return "redirect:/cart";
+        }
+
+        Plant plant = item.getPlant();
+        if (plant.getStock() == null || item.getQuantity() >= plant.getStock()) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Không thể tăng thêm. Sản phẩm chỉ còn " + plant.getStock() + " trong kho.");
+            return "redirect:/cart";
+        }
+
         item.setQuantity(item.getQuantity() + 1);
         cartItemRepository.save(item);
+
         redirectAttributes.addFlashAttribute("successMessage", "Đã tăng số lượng sản phẩm.");
         return "redirect:/cart";
     }
 
     @PostMapping("/decrease")
-    public String decreaseQuantity(@RequestParam Long cartItemId, RedirectAttributes redirectAttributes) {
+    public String decreaseQuantity(@RequestParam Long cartItemId,
+                                   Authentication auth,
+                                   RedirectAttributes redirectAttributes) {
+        User user = getCurrentUser(auth);
         CartItem item = cartItemRepository.findById(cartItemId).orElseThrow();
+
+        if (!item.getUser().getId().equals(user.getId())) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Bạn không có quyền sửa sản phẩm này.");
+            return "redirect:/cart";
+        }
 
         if (item.getQuantity() > 1) {
             item.setQuantity(item.getQuantity() - 1);
@@ -94,9 +181,99 @@ public class CartController {
     }
 
     @PostMapping("/remove")
-    public String removeItem(@RequestParam Long cartItemId, RedirectAttributes redirectAttributes) {
-        cartItemRepository.deleteById(cartItemId);
+    public String removeItem(@RequestParam Long cartItemId,
+                             Authentication auth,
+                             RedirectAttributes redirectAttributes) {
+        User user = getCurrentUser(auth);
+        CartItem item = cartItemRepository.findById(cartItemId).orElseThrow();
+
+        if (!item.getUser().getId().equals(user.getId())) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Bạn không có quyền xóa sản phẩm này.");
+            return "redirect:/cart";
+        }
+
+        cartItemRepository.delete(item);
         redirectAttributes.addFlashAttribute("successMessage", "Đã xóa sản phẩm khỏi giỏ hàng.");
         return "redirect:/cart";
+    }
+
+    private double calculateShippingFee(double subtotal) {
+        if (subtotal <= 0) return 0;
+        return subtotal >= FREE_SHIP_THRESHOLD ? 0 : SHIPPING_FEE;
+    }
+
+    private String validateVoucher(Voucher voucher, double subtotal) {
+        if (voucher.getActive() == null || !voucher.getActive()) {
+            return "Voucher hiện không khả dụng.";
+        }
+
+        if (voucher.getQuantity() == null || voucher.getQuantity() <= 0) {
+            return "Voucher đã hết lượt sử dụng.";
+        }
+
+        if (voucher.getExpiryDate() != null && voucher.getExpiryDate().isBefore(LocalDateTime.now())) {
+            return "Voucher đã hết hạn.";
+        }
+
+        if (voucher.getMinOrderValue() != null && subtotal < voucher.getMinOrderValue()) {
+            return "Đơn hàng chưa đạt giá trị tối thiểu để áp mã.";
+        }
+
+        return null;
+    }
+
+    private double calculateDiscount(Voucher voucher, double subtotal) {
+        double discount = 0.0;
+
+        if ("PERCENT".equalsIgnoreCase(voucher.getDiscountType())) {
+            discount = subtotal * voucher.getDiscountValue() / 100.0;
+            if (voucher.getMaxDiscount() != null && voucher.getMaxDiscount() > 0) {
+                discount = Math.min(discount, voucher.getMaxDiscount());
+            }
+        } else if ("FIXED".equalsIgnoreCase(voucher.getDiscountType())) {
+            discount = voucher.getDiscountValue();
+        }
+
+        return Math.min(discount, subtotal);
+    }
+
+    private User getCurrentUser(Authentication auth) {
+        if (auth == null || !auth.isAuthenticated()) {
+            throw new RuntimeException("Bạn chưa đăng nhập.");
+        }
+
+        Object principalObj = auth.getPrincipal();
+
+        if (principalObj instanceof OAuth2User oauth2User) {
+            Map<String, Object> attributes = oauth2User.getAttributes();
+
+            Object localUsernameObj = attributes.get("localUsername");
+            String localUsername = localUsernameObj != null ? localUsernameObj.toString() : null;
+
+            if (localUsername != null && !localUsername.isBlank()) {
+                return userRepository.findByUsername(localUsername)
+                        .orElseThrow(() -> new RuntimeException("Không tìm thấy user social theo username: " + localUsername));
+            }
+
+            Object emailObj = attributes.get("email");
+            String resolvedEmail = emailObj != null ? emailObj.toString() : null;
+
+            if (resolvedEmail == null || resolvedEmail.isBlank()) {
+                Object localEmailObj = attributes.get("localEmail");
+                resolvedEmail = localEmailObj != null ? localEmailObj.toString() : null;
+            }
+
+            if (resolvedEmail != null && !resolvedEmail.isBlank()) {
+                final String emailToFind = resolvedEmail;
+                return userRepository.findByEmail(emailToFind)
+                        .orElseThrow(() -> new RuntimeException("Không tìm thấy user social theo email: " + emailToFind));
+            }
+        }
+
+        String principal = auth.getName();
+
+        return userRepository.findByUsername(principal)
+                .or(() -> userRepository.findByEmail(principal))
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy user đang đăng nhập: " + principal));
     }
 }

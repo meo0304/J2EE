@@ -39,4 +39,8 @@ public class User {
     @Builder.Default
     @Column(nullable = false)
     private Boolean locked = false;
+
+    @Builder.Default
+    @Column(nullable = false)
+    private String provider = "LOCAL";
 }

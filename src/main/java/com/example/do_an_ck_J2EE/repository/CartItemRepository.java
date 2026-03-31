@@ -11,4 +11,5 @@ import java.util.Optional;
 public interface CartItemRepository extends JpaRepository<CartItem, Long> {
     List<CartItem> findByUser(User user);
     Optional<CartItem> findByUserAndPlant(User user, Plant plant);
+    void deleteByUser(User user);
 }
